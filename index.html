@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html>
+<head>
+                <style>.lw { font-size: 60px; font-family: Arial, Helvetica, sans-serif; }</style>
+            </head>
+            <body>
+                
+
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تحدي التركيز الذهبي 🏆</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&amp;display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --gold: #d4af37;
+            --gold-light: #f1d592;
+            --black: #0a0a0a;
+            --card-bg: #111111;
+        }
+
+        body {
+            font-family: 'Cairo', sans-serif;
+            background: var(--black);
+            background-image: 
+                radial-gradient(circle at 20% 20%, rgba(212, 175, 55, 0.05) 0%, transparent 40%),
+                radial-gradient(circle at 80% 80%, rgba(212, 175, 55, 0.05) 0%, transparent 40%);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            margin: 0;
+            overflow: hidden;
+        }
+
+        .container {
+            background: var(--card-bg);
+            padding: 40px;
+            border-radius: 30px;
+            text-align: center;
+            width: 90%;
+            max-width: 420px;
+            box-shadow: 0 0 50px rgba(212, 175, 55, 0.1);
+            border: 2px solid var(--gold);
+            position: relative;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        /* شريط الوقت الذهبي */
+        #timer-bar {
+            width: 100%;
+            height: 8px;
+            background: #222;
+            border-radius: 10px;
+            margin-bottom: 25px;
+            border: 1px solid rgba(212, 175, 55, 0.2);
+            overflow: hidden;
+        }
+
+        #timer-progress {
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, var(--gold), #fff, var(--gold));
+            background-size: 200% 100%;
+            animation: shine 2s linear infinite;
+            transition: width 0.1s linear;
+        }
+
+        #score-board {
+            color: var(--gold);
+            font-weight: 700;
+            margin-bottom: 15px;
+            font-size: 1.1rem;
+            text-transform: uppercase;
+        }
+
+        #word-display {
+            font-size: 4.5rem;
+            font-weight: 900;
+            margin: 20px 0;
+            min-height: 110px;
+            text-shadow: 0 5px 15px rgba(0,0,0,0.8);
+        }
+
+        .options {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        .btn-opt {
+            padding: 18px;
+            border: 1px solid var(--gold);
+            border-radius: 15px;
+            font-family: 'Cairo';
+            font-weight: bold;
+            font-size: 1.2rem;
+            cursor: pointer;
+            background: rgba(212, 175, 55, 0.05);
+            color: white;
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .btn-opt:hover {
+            background: var(--gold);
+            color: var(--black);
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(212, 175, 55, 0.3);
+        }
+
+        /* تأثيرات الأكشن */
+        .correct-flash { animation: glow-up 0.4s ease-out; }
+        .wrong-shake { animation: shake 0.4s ease-in-out; border-color: #ff4d4d !important; }
+
+        @keyframes shine { 0% {background-position: 200% 0;} 100% {background-position: -200% 0;} }
+        
+        @keyframes glow-up {
+            0% { box-shadow: 0 0 0px var(--gold); transform: scale(1); }
+            50% { box-shadow: 0 0 40px var(--gold); transform: scale(1.02); }
+            100% { box-shadow: 0 0 50px rgba(212, 175, 55, 0.1); transform: scale(1); }
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-10px); }
+            75% { transform: translateX(10px); }
+        }
+
+    </style>
+
+
+
+    <audio id="sndCorrect" src="https://assets.mixkit.co/active_storage/sfx/2013/2013-preview.mp3"></audio>
+    <audio id="sndWrong" src="https://assets.mixkit.co/active_storage/sfx/2572/2572-preview.mp3"></audio>
+
+    <div class="container" id="main-card">
+        <div id="score-board">
+            النقاط: <span id="current-score">0</span> | 
+            الرقم القياسي: <span id="high-score">5</span>
+        </div>
+        
+        <div id="timer-bar"><div id="timer-progress" style="width: 71.2%;"></div></div>
+        
+        <p style="color: #888;">اختر <span style="color: var(--gold);">لون الخط</span> الظاهر أمامك</p>
+        
+        <div id="word-display" style="color: rgb(212, 175, 55);">أبيض</div>
+        
+        <div class="options" id="options-grid"><button class="btn-opt">أبيض</button><button class="btn-opt">أزرق</button><button class="btn-opt">أحمر</button><button class="btn-opt">أخضر</button><button class="btn-opt">أصفر</button><button class="btn-opt">ذهبي</button></div>
+    </div>
+
+    <script>
+        const colors = [
+            { name: "أحمر", value: "#ff4d4d" },
+            { name: "أزرق", value: "#4d94ff" },
+            { name: "أخضر", value: "#4dff88" },
+            { name: "أصفر", value: "#ffff4d" },
+            { name: "أبيض", value: "#ffffff" },
+            { name: "ذهبي", value: "#d4af37" }
+        ];
+
+        let score = 0;
+        let timeLeft = 100;
+        let gameActive = true;
+        let correctColorName = "";
+        let highScore = localStorage.getItem('luxuryStroopHS') || 0;
+
+        const sndCorrect = document.getElementById('sndCorrect');
+        const sndWrong = document.getElementById('sndWrong');
+        const card = document.getElementById('main-card');
+
+        function init() {
+            document.getElementById('high-score').innerText = highScore;
+            nextRound();
+            gameLoop();
+        }
+
+        function gameLoop() {
+            if (!gameActive) return;
+            timeLeft -= 0.6; // سرعة استنزاف الوقت
+            document.getElementById('timer-progress').style.width = timeLeft + "%";
+            
+            if (timeLeft <= 0) {
+                gameOver();
+            } else {
+                setTimeout(gameLoop, 100);
+            }
+        }
+
+        function nextRound() {
+            const wordIdx = Math.floor(Math.random() * colors.length);
+            const colorIdx = Math.floor(Math.random() * colors.length);
+            
+            const display = document.getElementById('word-display');
+            display.innerText = colors[wordIdx].name;
+            display.style.color = colors[colorIdx].value;
+            correctColorName = colors[colorIdx].name;
+
+            const grid = document.getElementById('options-grid');
+            grid.innerHTML = "";
+            
+            // خلط الأزرار عشوائياً
+            const shuffled = [...colors].sort(() => Math.random() - 0.5);
+            shuffled.forEach(c => {
+                const btn = document.createElement('button');
+                btn.className = 'btn-opt';
+                btn.innerText = c.name;
+                btn.onclick = () => handleChoice(c.name);
+                grid.appendChild(btn);
+            });
+        }
+
+        function handleChoice(chosenName) {
+            if (!gameActive) return;
+
+            if (chosenName === correctColorName) {
+                // إجابة صحيحة
+                score++;
+                timeLeft = Math.min(100, timeLeft + 15); // إضافة وقت مكافأة
+                document.getElementById('current-score').innerText = score;
+                
+                // صوت وفلاش ذهبي
+                sndCorrect.currentTime = 0;
+                sndCorrect.play();
+                card.classList.add('correct-flash');
+                setTimeout(() => card.classList.remove('correct-flash'), 400);
+                
+                nextRound();
+            } else {
+                // إجابة خاطئة
+                gameOver();
+            }
+        }
+
+        function gameOver() {
+            gameActive = false;
+            sndWrong.play();
+            card.classList.add('wrong-shake');
+            
+            if (score > highScore) {
+                localStorage.setItem('luxuryStroopHS', score);
+                highScore = score;
+            }
+
+            setTimeout(() => {
+                alert(`انتهى الوقت! \nنقاطك: ${score} \nأعلى نتيجة محفوظة: ${highScore}`);
+                location.reload();
+            }, 500);
+        }
+
+        window.onload = init;
+    </script>
+
+
+                <script>// Write JavaScript here</script>
+            
+        
+    </body>
